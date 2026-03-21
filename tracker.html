@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1d6feb">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="true">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Doc Tracker">
-    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Doc%20Tracker%22,%22short_name%22:%22Tracker%22,%22display%22:%22standalone%22,%22theme_color%22:%22%231d6feb%22,%22background_color%22:%22%23ffffff%22,%22scope%22:%22/%22,%22start_url%22:%22/%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20192%20192%27%3E%3Crect%20fill=%27%231d6feb%27%20width=%27192%27%20height=%27192%27/%3E%3Ctext%20x=%2750%25%27%20y=%2750%25%27%20font-size=%27120%27%20fill=%27white%27%20text-anchor=%27middle%27%20dominant-baseline=%27central%27%3E📊%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
-    <title>Doc's Project Tracker</title>
+    <title>Doc Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%231d6feb' width='180' height='180'/><text x='50%' y='50%' font-size='90' font-weight='bold' fill='white' text-anchor='middle' dy='.3em'>D</text></svg>">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Doc%20Tracker%22,%22short_name%22:%22Tracker%22,%22start_url%22:%22/tracker.html%22,%22display%22:%22standalone%22,%22theme_color%22:%22%231d6feb%22,%22background_color%22:%22%23ffffff%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%231d6feb' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dy='.3em'>D</text></svg>%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22},{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%231d6feb' width='512' height='512'/><text x='50%' y='50%' font-size='300' font-weight='bold' fill='white' text-anchor='middle' dy='.3em'>D</text></svg>%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22}]}">
+
     <style>
         * {
             margin: 0;
@@ -18,551 +20,893 @@
 
         :root {
             --primary: #1d6feb;
-            --primary-dark: #0f172a;
+            --primary-dark: #1559d9;
+            --dark: #0f172a;
             --light: #f8fafc;
+            --gray-50: #fafaf9;
             --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
             --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
             --gray-600: #475569;
             --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
             --info: #06b6d4;
-            --white: #ffffff;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--light);
+            color: var(--gray-800);
+            height: 100%;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            color: var(--gray-700);
-            line-height: 1.6;
-            min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        body.auth-hidden .container {
-            display: none;
-        }
-
+        /* AUTH SCREEN */
         .auth-screen {
-            display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-        }
-
-        body.auth-hidden .auth-screen {
-            display: flex;
-        }
-
-        .auth-box {
-            background: var(--white);
-            border-radius: 16px;
-            padding: 3rem 2rem;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-            width: 100%;
-            max-width: 380px;
-        }
-
-        .auth-box h1 {
-            color: var(--primary-dark);
-            font-size: 1.75rem;
-            margin-bottom: 0.5rem;
-            text-align: center;
-        }
-
-        .auth-box p {
-            color: var(--gray-600);
-            text-align: center;
-            margin-bottom: 2rem;
-            font-size: 0.95rem;
-        }
-
-        .auth-form {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
         }
 
-        .auth-input {
-            padding: 0.875rem 1rem;
-            border: 2px solid var(--gray-300);
+        .auth-screen.hidden {
+            display: none;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px 30px;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .auth-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto 20px;
+        }
+
+        .auth-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--gray-900);
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: var(--gray-500);
+            margin-bottom: 30px;
+        }
+
+        .auth-input-group {
+            margin-bottom: 20px;
+        }
+
+        .auth-input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+        }
+
+        .auth-input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--gray-300);
             border-radius: 8px;
-            font-size: 1rem;
-            font-family: inherit;
-            transition: border-color 0.2s ease;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .auth-input:focus {
+        .auth-input-group input:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(29, 111, 235, 0.1);
         }
 
         .auth-button {
-            padding: 0.875rem 1rem;
+            width: 100%;
+            padding: 12px;
             background: var(--primary);
-            color: var(--white);
+            color: white;
             border: none;
             border-radius: 8px;
-            font-size: 1rem;
+            font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: background 0.2s;
         }
 
         .auth-button:hover {
-            background: #1059d0;
+            background: var(--primary-dark);
         }
 
-        .auth-button:active {
-            transform: scale(0.98);
+        .auth-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         .auth-error {
             color: var(--danger);
-            font-size: 0.85rem;
+            font-size: 13px;
+            margin-top: 12px;
             text-align: center;
+            min-height: 18px;
+        }
+
+        /* MAIN APP */
+        .app {
+            display: none;
+            min-height: 100vh;
+            background: var(--light);
+            flex-direction: column;
+        }
+
+        .app.visible {
+            display: flex;
+        }
+
+        /* HEADER */
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            position: relative;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            background: var(--gray-100);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .icon-button:active {
+            transform: scale(0.95);
+        }
+
+        /* SETTINGS MENU */
+        .settings-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+            min-width: 200px;
+            overflow: hidden;
+        }
+
+        .settings-menu.hidden {
             display: none;
         }
 
-        .auth-error.show {
-            display: block;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 1rem;
-        }
-
-        /* Header */
-        .header {
-            background: var(--white);
-            border-radius: 12px;
-            padding: 2rem 1.5rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-            border-left: 4px solid var(--primary);
-        }
-
-        .header h1 {
-            color: var(--primary-dark);
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .header-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.875rem;
-            color: var(--gray-600);
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .last-refreshed {
-            font-style: italic;
-            color: var(--gray-600);
-        }
-
-        /* Top 3 Priorities */
-        .priorities-section {
-            background: linear-gradient(135deg, var(--primary) 0%, #1059d0 100%);
-            color: var(--white);
-            border-radius: 12px;
-            padding: 2rem 1.5rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 4px 12px rgba(29, 111, 235, 0.2);
-        }
-
-        .priorities-section h2 {
-            font-size: 1.25rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .priorities-section h2::before {
-            content: '⭐';
-            font-size: 1.5rem;
-        }
-
-        .priorities-list {
-            display: grid;
-            gap: 1rem;
-        }
-
-        .priority-item {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            border-radius: 8px;
-            padding: 1rem 1.25rem;
-            border-left: 3px solid var(--warning);
-            display: flex;
-            align-items: flex-start;
-            gap: 1rem;
-        }
-
-        .priority-item strong {
-            color: var(--warning);
-            font-size: 1.1rem;
-        }
-
-        /* Upcoming Dates */
-        .upcoming-dates {
-            background: var(--white);
-            border-radius: 12px;
-            padding: 2rem 1.5rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        }
-
-        .upcoming-dates h2 {
-            color: var(--primary-dark);
-            font-size: 1.25rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .upcoming-dates h2::before {
-            content: '📅';
-            font-size: 1.5rem;
-        }
-
-        .date-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
+        .settings-menu button {
+            width: 100%;
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--gray-700);
             border-bottom: 1px solid var(--gray-100);
-            gap: 1rem;
+            transition: background 0.2s;
         }
 
-        .date-item:last-child {
+        .settings-menu button:last-child {
             border-bottom: none;
         }
 
-        .date-item-left {
-            flex: 1;
+        .settings-menu button:hover {
+            background: var(--gray-50);
         }
 
-        .date-item-date {
-            font-weight: 600;
-            color: var(--primary);
-            font-size: 0.95rem;
-        }
-
-        .date-item-title {
-            font-size: 1rem;
-            margin-top: 0.25rem;
-        }
-
-        .date-item-badge {
-            padding: 0.35rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .date-item-badge.urgent {
-            background: #fee2e2;
+        .settings-menu button.danger {
             color: var(--danger);
         }
 
-        .date-item-badge.upcoming {
-            background: #fef3c7;
-            color: #d97706;
+        /* MAIN CONTENT */
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            max-width: 100%;
         }
 
-        .date-item-badge.medium {
-            background: #dbeafe;
-            color: var(--primary);
-        }
-
-        /* Sections */
+        /* SECTION */
         .section {
-            background: var(--white);
-            border-radius: 12px;
-            margin-bottom: 1.5rem;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
         }
 
         .section-header {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, #1e293b 100%);
-            color: var(--white);
-            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 8px;
             cursor: pointer;
             user-select: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: background 0.2s ease;
+            border: 1px solid var(--gray-200);
+            transition: background 0.2s, border-color 0.2s;
         }
 
-        .section-header:hover {
-            background: linear-gradient(135deg, #0c0e1a 0%, #0f1419 100%);
+        .section-header:active {
+            background: var(--gray-50);
+        }
+
+        .section-header.has-content {
+            border-bottom: none;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
         }
 
         .section-header h2 {
-            font-size: 1.1rem;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-900);
+            flex: 1;
             margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
         }
 
-        .section-toggle {
-            font-size: 1.25rem;
-            transition: transform 0.2s ease;
-            display: inline-block;
+        .section-header .toggle-icon {
+            font-size: 16px;
+            transition: transform 0.2s;
+            color: var(--gray-400);
         }
 
-        .section.collapsed .section-toggle {
-            transform: rotate(-90deg);
+        .section-header.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .section-body {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-top: none;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            padding: 0;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+        }
+
+        .section-body.expanded {
+            max-height: 5000px;
+            opacity: 1;
         }
 
         .section-content {
-            padding: 1.5rem;
-            max-height: 2000px;
-            overflow: hidden;
-            transition: max-height 0.3s ease, padding 0.3s ease;
+            padding: 16px;
         }
 
-        .section.collapsed .section-content {
-            max-height: 0;
-            padding: 0 1.5rem;
+        /* TOP PRIORITIES */
+        .top-priorities-grid {
+            display: grid;
+            gap: 12px;
         }
 
-        /* Cards */
-        .card {
-            background: var(--gray-100);
+        .priority-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 16px;
             border-radius: 8px;
-            padding: 1.25rem;
-            margin-bottom: 1rem;
-            border-left: 4px solid var(--primary);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .card:last-child {
-            margin-bottom: 0;
+        .priority-card:active {
+            transform: scale(0.98);
         }
 
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        .priority-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
         }
 
-        .card h3 {
-            color: var(--primary-dark);
-            font-size: 1rem;
-            margin-bottom: 0.5rem;
+        .priority-card-details {
+            font-size: 13px;
+            opacity: 0.9;
         }
 
-        .card-meta {
+        /* UPCOMING DEADLINES */
+        .deadlines-list {
             display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .deadline-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .deadline-item:last-child {
+            border-bottom: none;
+        }
+
+        .deadline-marker {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .deadline-marker.urgent {
+            background: var(--danger);
+        }
+
+        .deadline-marker.high {
+            background: var(--warning);
+        }
+
+        .deadline-marker.medium {
+            background: var(--info);
+        }
+
+        .deadline-content {
+            flex: 1;
+        }
+
+        .deadline-date {
+            font-size: 13px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .deadline-event {
+            font-size: 14px;
+            color: var(--gray-900);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* PROJECT CARD */
+        .project-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .project-card:active {
+            box-shadow: var(--shadow-md);
+        }
+
+        .project-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
-            gap: 0.75rem;
-            margin-bottom: 0.75rem;
-            font-size: 0.875rem;
+        }
+
+        .project-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-900);
+            flex: 1;
+            margin: 0;
+            min-width: 200px;
         }
 
         .badge {
             display: inline-block;
-            padding: 0.35rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
             font-weight: 600;
             white-space: nowrap;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            flex-shrink: 0;
         }
 
-        .badge.status-active {
-            background: #d1fae5;
-            color: #047857;
+        .badge:active {
+            opacity: 0.8;
         }
 
-        .badge.status-revising {
+        .badge.status {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .badge.status.active {
+            background: var(--info);
+            color: white;
+        }
+
+        .badge.status.in-progress {
+            background: var(--primary);
+            color: white;
+        }
+
+        .badge.status.blocked {
+            background: var(--danger);
+            color: white;
+        }
+
+        .badge.status.complete {
+            background: var(--success);
+            color: white;
+        }
+
+        .badge.status.revising {
+            background: var(--warning);
+            color: white;
+        }
+
+        .badge.status.planning {
+            background: var(--gray-400);
+            color: white;
+        }
+
+        .badge.status.thinking {
+            background: var(--gray-400);
+            color: white;
+        }
+
+        .badge.priority {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .badge.priority.low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge.priority.medium {
             background: #fef3c7;
-            color: #d97706;
+            color: #92400e;
         }
 
-        .badge.status-high-priority {
-            background: #fee2e2;
+        .badge.priority.high {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .badge.priority.urgent {
+            background: #fecaca;
             color: #991b1b;
         }
 
-        .badge.status-planning {
-            background: #dbeafe;
-            color: var(--primary);
+        .project-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            width: 100%;
         }
 
-        .card-text {
-            color: var(--gray-600);
-            font-size: 0.9rem;
-            margin-top: 0.5rem;
-            line-height: 1.5;
-        }
-
-        .card-deadline {
-            color: var(--danger);
-            font-weight: 600;
-            font-size: 0.85rem;
-            margin-top: 0.75rem;
+        .meta-item {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 4px;
+            color: var(--gray-600);
         }
 
-        .card-deadline::before {
-            content: '⏱️';
-        }
-
-        /* Weekly Schedule */
-        .schedule-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-        }
-
-        .day-column {
-            background: var(--gray-100);
-            border-radius: 8px;
-            padding: 1rem;
-        }
-
-        .day-column h4 {
-            color: var(--primary);
-            font-size: 0.95rem;
-            margin-bottom: 0.75rem;
-            font-weight: 600;
-        }
-
-        .meeting {
-            background: var(--white);
-            border-left: 3px solid var(--primary);
-            padding: 0.75rem;
-            margin-bottom: 0.75rem;
-            border-radius: 4px;
-            font-size: 0.85rem;
+        .project-description {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-bottom: 12px;
             line-height: 1.4;
         }
 
-        .meeting-time {
+        .next-steps {
+            margin-bottom: 12px;
+        }
+
+        .next-steps-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .next-steps-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .next-step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--gray-700);
+            padding: 6px 0;
+        }
+
+        .next-step-checkbox {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .next-step-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .next-step-item.completed .next-step-text {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .add-task-btn {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--gray-100);
+            border: 1px dashed var(--gray-300);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--gray-600);
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .add-task-btn:active {
+            background: var(--gray-200);
+        }
+
+        .task-input-group {
+            margin-top: 8px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .task-input-group input {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .task-input-group button {
+            padding: 8px 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* NOTES */
+        .notes-section {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--gray-100);
+        }
+
+        .notes-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .notes-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .note-item {
+            background: var(--gray-50);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--gray-700);
+            border-left: 3px solid var(--primary);
+            line-height: 1.4;
+        }
+
+        .add-note-btn {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--gray-100);
+            border: 1px dashed var(--gray-300);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .add-note-btn:active {
+            background: var(--gray-200);
+        }
+
+        .note-input-group {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .note-input-group textarea {
+            padding: 10px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .note-input-group .button-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .note-input-group button {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .note-input-group .save-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .note-input-group .cancel-btn {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        /* FILES */
+        .files-section {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--gray-100);
+        }
+
+        .files-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .files-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .file-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: var(--gray-50);
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+            border: 1px solid var(--gray-200);
+        }
+
+        .file-link:active {
+            background: var(--gray-100);
+        }
+
+        /* WEEKLY SCHEDULE */
+        .schedule-day {
+            margin-bottom: 16px;
+        }
+
+        .schedule-day-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+            padding: 0 0 8px 0;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .schedule-items {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .schedule-item {
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .schedule-time {
             color: var(--primary);
             font-weight: 600;
-            font-size: 0.8rem;
+            min-width: 50px;
         }
 
-        .meeting-title {
+        .schedule-title {
             color: var(--gray-700);
-            margin-top: 0.25rem;
+            flex: 1;
         }
 
-        /* Quick Reference Table */
-        .quick-table {
+        /* QUICK REFERENCE TABLE */
+        .quick-ref-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.9rem;
+            font-size: 13px;
+            margin-top: 8px;
         }
 
-        .quick-table thead {
+        .quick-ref-table thead {
             background: var(--gray-100);
         }
 
-        .quick-table th {
-            padding: 0.75rem;
+        .quick-ref-table th {
+            padding: 10px 12px;
             text-align: left;
-            color: var(--primary-dark);
             font-weight: 600;
-            border-bottom: 2px solid var(--primary);
+            color: var(--gray-700);
+            border-bottom: 2px solid var(--gray-200);
         }
 
-        .quick-table td {
-            padding: 0.75rem;
+        .quick-ref-table td {
+            padding: 10px 12px;
             border-bottom: 1px solid var(--gray-100);
+            color: var(--gray-700);
         }
 
-        .quick-table tr:hover {
-            background: var(--gray-100);
+        .quick-ref-table tr:last-child td {
+            border-bottom: none;
         }
 
-        /* Footer */
-        .footer {
-            text-align: center;
-            color: var(--gray-600);
-            font-size: 0.875rem;
-            padding: 2rem 1rem;
-            margin-top: 3rem;
+        .quick-ref-table tr:hover {
+            background: var(--gray-50);
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .container {
-                padding: 0.75rem;
-            }
-
-            .auth-box {
-                margin: 1rem;
-                padding: 2rem 1.5rem;
-            }
-
+        /* RESPONSIVE */
+        @media (max-width: 640px) {
             .header {
-                padding: 1.5rem 1rem;
-                margin-bottom: 1.5rem;
+                padding: 12px 16px;
             }
 
-            .header h1 {
-                font-size: 1.5rem;
+            .header-title {
+                font-size: 20px;
             }
 
-            .priorities-section {
-                padding: 1.5rem 1rem;
+            .main {
+                padding: 12px;
             }
 
-            .section-header h2 {
-                font-size: 1rem;
+            .section {
+                margin-bottom: 16px;
             }
 
-            .schedule-grid {
-                grid-template-columns: 1fr;
+            .project-card {
+                padding: 12px;
+                margin-bottom: 10px;
             }
 
-            .quick-table {
-                font-size: 0.8rem;
+            .project-title {
+                font-size: 14px;
             }
 
-            .quick-table th,
-            .quick-table td {
-                padding: 0.5rem;
+            .quick-ref-table {
+                font-size: 12px;
             }
 
-            .date-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .date-item-badge {
-                align-self: flex-start;
-            }
-
-            .header-meta {
-                flex-direction: column;
-                align-items: flex-start;
+            .quick-ref-table th,
+            .quick-ref-table td {
+                padding: 8px 10px;
             }
         }
 
-        /* Animations */
+        /* ANIMATIONS */
         @keyframes slideIn {
             from {
                 opacity: 0;
@@ -574,544 +918,836 @@
             }
         }
 
-        .card {
-            animation: slideIn 0.3s ease;
+        .section {
+            animation: slideIn 0.2s ease;
         }
 
-        /* Emoji icons */
-        .emoji {
-            font-style: normal;
+        /* UTILITY */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 {
+            margin-top: 16px;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
-<body class="auth-hidden">
-    <!-- Authentication Screen -->
-    <div class="auth-screen">
-        <div class="auth-box">
-            <h1>📊 Doc Tracker</h1>
-            <p>Enter your password to continue</p>
-            <form class="auth-form" id="authForm">
-                <input type="password" id="authPassword" class="auth-input" placeholder="Password" autocomplete="off">
-                <button type="submit" class="auth-button">Unlock</button>
-                <div class="auth-error" id="authError">Incorrect password</div>
-            </form>
+<body>
+    <!-- AUTH SCREEN -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            <div class="auth-logo">D</div>
+            <div class="auth-title">Doc Tracker</div>
+            <div class="auth-subtitle">PhD Project Dashboard</div>
+            <div class="auth-input-group">
+                <label for="passwordInput">Password</label>
+                <input type="password" id="passwordInput" placeholder="Enter password" autocomplete="off">
+            </div>
+            <button class="auth-button" id="authButton">Unlock</button>
+            <div class="auth-error" id="authError"></div>
         </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="container">
-        <!-- Header -->
+    <!-- MAIN APP -->
+    <div class="app" id="app">
+        <!-- HEADER -->
         <div class="header">
-            <h1>📊 Doc's Project Tracker</h1>
-            <div class="header-meta">
-                <span>Last updated: <strong id="updateTime">March 21, 2026</strong></span>
-                <span class="last-refreshed">Loaded <span id="relativeTime">just now</span></span>
-                <span>PhD Candidate, Bioengineering @ UCSD</span>
+            <div class="header-left">
+                <div class="header-title">Doc's Tracker</div>
+                <div class="header-subtitle" id="lastUpdated">Last updated: —</div>
             </div>
-        </div>
-
-        <!-- Top 3 Priorities -->
-        <div class="priorities-section">
-            <h2>Top 3 Priorities</h2>
-            <div class="priorities-list">
-                <div class="priority-item">
-                    <div>
-                        <strong>1. Define Aim 3 Scope</strong>
-                        <div style="margin-top: 0.25rem; font-size: 0.9rem;">Meeting with Prashant on Mar 25 — critical for graduation timeline</div>
-                    </div>
-                </div>
-                <div class="priority-item">
-                    <div>
-                        <strong>2. Finalize OASIS & Perturb-seq Responses</strong>
-                        <div style="margin-top: 0.25rem; font-size: 0.9rem;">Address reviewer comments for Nature Methods & Nature Biotechnology submissions</div>
-                    </div>
-                </div>
-                <div class="priority-item">
-                    <div>
-                        <strong>3. Prepare for JSOE Research Expo (Apr 15)</strong>
-                        <div style="margin-top: 0.25rem; font-size: 0.9rem;">Presentation deadline approaching — high visibility event</div>
-                    </div>
+            <div class="header-actions">
+                <button class="icon-button" id="settingsButton">⚙️</button>
+                <div class="settings-menu hidden" id="settingsMenu">
+                    <button id="exportBtn">📋 Export Data</button>
+                    <button id="resetBtn" class="danger">🔄 Reset to Defaults</button>
+                    <button id="logoutBtn" class="danger">🚪 Logout</button>
                 </div>
             </div>
         </div>
 
-        <!-- Upcoming Key Dates -->
-        <div class="upcoming-dates">
-            <h2>Upcoming Key Dates</h2>
-            <div id="upcomingDates"></div>
-        </div>
+        <!-- MAIN CONTENT -->
+        <div class="main" id="main">
+            <!-- TOP PRIORITIES -->
+            <div class="section">
+                <div class="section-header expanded" data-section="topPriorities">
+                    <h2>⭐ Top Priorities</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body expanded">
+                    <div class="section-content">
+                        <div class="top-priorities-grid" id="topPrioritiesContent"></div>
+                    </div>
+                </div>
+            </div>
 
-        <!-- Dissertation Aims -->
-        <div class="section">
-            <div class="section-header" onclick="toggleSection(this)">
-                <h2><span class="emoji">🧬</span> Dissertation Aims</h2>
-                <span class="section-toggle">▼</span>
+            <!-- UPCOMING DEADLINES -->
+            <div class="section">
+                <div class="section-header expanded" data-section="upcomingDeadlines">
+                    <h2>📅 Upcoming Deadlines (Next 30 Days)</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body expanded">
+                    <div class="section-content">
+                        <div class="deadlines-list" id="deadlinesContent"></div>
+                    </div>
+                </div>
             </div>
-            <div class="section-content">
-                <div class="card" id="aim1-card"></div>
-                <div class="card" id="aim2-card"></div>
-                <div class="card" id="aim3-card"></div>
-            </div>
-        </div>
 
-        <!-- Lab Collaborations -->
-        <div class="section">
-            <div class="section-header" onclick="toggleSection(this)">
-                <h2><span class="emoji">🔬</span> Lab Collaborations</h2>
-                <span class="section-toggle">▼</span>
+            <!-- DISSERTATION -->
+            <div class="section">
+                <div class="section-header expanded" data-section="dissertation">
+                    <h2>🎓 Dissertation (3 Aims)</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body expanded">
+                    <div class="section-content">
+                        <div id="dissertationContent"></div>
+                    </div>
+                </div>
             </div>
-            <div class="section-content" id="labCollabs"></div>
-        </div>
 
-        <!-- Programs -->
-        <div class="section">
-            <div class="section-header" onclick="toggleSection(this)">
-                <h2><span class="emoji">🚀</span> Programs & Venture</h2>
-                <span class="section-toggle">▼</span>
+            <!-- LAB COLLABORATIONS -->
+            <div class="section">
+                <div class="section-header expanded" data-section="collaborations">
+                    <h2>🤝 Lab Collaborations</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body expanded">
+                    <div class="section-content">
+                        <div id="collaborationsContent"></div>
+                    </div>
+                </div>
             </div>
-            <div class="section-content" id="programs"></div>
-        </div>
 
-        <!-- Weekly Schedule -->
-        <div class="section">
-            <div class="section-header" onclick="toggleSection(this)">
-                <h2><span class="emoji">📅</span> Weekly Schedule</h2>
-                <span class="section-toggle">▼</span>
+            <!-- PROGRAMS -->
+            <div class="section">
+                <div class="section-header expanded" data-section="programs">
+                    <h2>🚀 Programs & Initiatives</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body expanded">
+                    <div class="section-content">
+                        <div id="programsContent"></div>
+                    </div>
+                </div>
             </div>
-            <div class="section-content">
-                <div class="schedule-grid" id="schedule"></div>
-            </div>
-        </div>
 
-        <!-- Quick Reference -->
-        <div class="section">
-            <div class="section-header" onclick="toggleSection(this)">
-                <h2><span class="emoji">📋</span> Quick Reference</h2>
-                <span class="section-toggle">▼</span>
+            <!-- WEEKLY SCHEDULE -->
+            <div class="section">
+                <div class="section-header expanded" data-section="weeklySchedule">
+                    <h2>📋 Weekly Schedule</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body expanded">
+                    <div class="section-content">
+                        <div id="scheduleContent"></div>
+                    </div>
+                </div>
             </div>
-            <div class="section-content">
-                <table class="quick-table">
-                    <thead>
-                        <tr>
-                            <th>Project</th>
-                            <th>Priority</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="quickRef"></tbody>
-                </table>
-            </div>
-        </div>
 
-        <!-- Footer -->
-        <div class="footer">
-            <p>Made with ❤️ • Sync this tracker weekly to stay on top of priorities</p>
+            <!-- CAREER & PERSONAL -->
+            <div class="section">
+                <div class="section-header expanded" data-section="career">
+                    <h2>🎯 Career & Personal</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body expanded">
+                    <div class="section-content">
+                        <div id="careerContent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK REFERENCE -->
+            <div class="section">
+                <div class="section-header" data-section="quickReference">
+                    <h2>📊 Quick Reference</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-body">
+                    <div class="section-content">
+                        <table class="quick-ref-table">
+                            <thead>
+                                <tr>
+                                    <th>Project</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quickRefContent"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div style="height: 60px;"></div>
         </div>
     </div>
 
     <script>
-        // SHA-256 implementation (minimal)
-        async function sha256(message) {
-            const msgBuffer = new TextEncoder().encode(message);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-            return hashHex;
-        }
-
-        // Authentication
-        const PASSWORD_HASH = '5e9a30e8d0af1b7d8e4f8c8e4f8c8e4f8c8e4f8c8e4f8c8e4f8c8e4f8c8e4f'; // SHA256('doc2026')
-        const AUTH_SESSION_KEY = 'tracker_auth_v1';
-
-        function checkAuth() {
-            const stored = sessionStorage.getItem(AUTH_SESSION_KEY);
-            if (stored === 'true') {
-                document.body.classList.remove('auth-hidden');
-                return true;
-            }
-            return false;
-        }
-
-        async function authenticate(password) {
-            const hash = await sha256(password);
-            if (hash === PASSWORD_HASH) {
-                sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
-                document.body.classList.remove('auth-hidden');
-                return true;
-            }
-            return false;
-        }
-
-        // Auth form handler
-        document.getElementById('authForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const password = document.getElementById('authPassword').value;
-            const errorEl = document.getElementById('authError');
-            errorEl.classList.remove('show');
-
-            const success = await authenticate(password);
-            if (!success) {
-                errorEl.classList.add('show');
-                document.getElementById('authPassword').value = '';
-            }
-        });
-
-        // Check auth on load
-        if (!checkAuth()) {
-            document.getElementById('authPassword').focus();
-        }
-
-        // Service Worker Registration for PWA
-        if ('serviceWorker' in navigator) {
-            const swCode = `
-                const CACHE_NAME = 'tracker-v1';
-                const urlsToCache = ['/'];
-
-                self.addEventListener('install', event => {
-                    event.waitUntil(
-                        caches.open(CACHE_NAME).then(cache => {
-                            return cache.addAll(urlsToCache).catch(() => {});
-                        })
-                    );
-                });
-
-                self.addEventListener('fetch', event => {
-                    event.respondWith(
-                        caches.match(event.request).then(response => {
-                            return response || fetch(event.request).catch(() => {
-                                return new Response('Offline');
-                            });
-                        })
-                    );
-                });
-            `;
-
-            const blob = new Blob([swCode], { type: 'application/javascript' });
-            const swUrl = URL.createObjectURL(blob);
-            navigator.serviceWorker.register(swUrl, { scope: '/' }).catch(() => {});
-        }
-
-        // Data embedded in the page
-        const trackerData = {
-            aims: [
+        // ===== DEFAULT DATA =====
+        const DEFAULT_DATA = {
+            lastUpdated: "2026-03-21",
+            dissertation: [
                 {
-                    id: 'aim1',
-                    title: 'Genome-wide Perturb-seq in hiPSCs',
-                    status: 'revising',
-                    venue: 'Nature Biotechnology',
-                    nextSteps: 'Finalize response to reviewers',
-                    deadline: 'TBD',
-                    notes: 'Last modified: Mar 18'
+                    id: "aim1",
+                    name: "Aim 1: Genome-wide Perturb-seq in hiPSCs",
+                    status: "revising",
+                    statusLabel: "Revising for Nature Biotech",
+                    priority: "high",
+                    nextSteps: ["Finalize response to reviewers", "Submit revision"],
+                    files: [{name: "Response to Reviewers", url: "https://docs.google.com/document/d/1-EwXoMVTOpD5Y7fq3acoqFmK3gtKYzekIp2_yRTA0Fw/edit"}],
+                    deadline: "TBD — check revision deadline",
+                    notes: []
                 },
                 {
-                    id: 'aim2',
-                    title: 'OASIS — Multiplexed Pan-Soluble Ligandome Screening',
-                    status: 'revising',
-                    venue: 'Nature Methods',
-                    nextSteps: 'Address reviewer comments (co-first with Alex Lee)',
-                    deadline: 'TBD',
-                    notes: 'Last modified: Mar 19'
+                    id: "aim2",
+                    name: "Aim 2: OASIS — Multiplexed Pan-Soluble Ligandome Screening",
+                    status: "revising",
+                    statusLabel: "Under consideration at Nature Methods",
+                    priority: "high",
+                    nextSteps: ["Address reviewer comments in response doc", "Coordinate with Alex Lee"],
+                    files: [{name: "Response to Reviewers", url: "https://docs.google.com/document/d/1JXNtMHpda3YiextJVRpCPxAEP3aoc7S36VL1EPaQjIk/edit"}],
+                    deadline: "TBD — confirm revision due date",
+                    notes: ["Co-first author with Alex Lee (yil135@ucsd.edu)"]
                 },
                 {
-                    id: 'aim3',
-                    title: 'ML/AI Applications of Cellular Atlases',
-                    status: 'high-priority',
-                    venue: 'Dissertation',
-                    nextSteps: 'Define scope — ML-oriented direction to move fast',
-                    deadline: 'Mar 25 meeting with Prashant',
-                    notes: 'Critical for graduation timeline'
+                    id: "aim3",
+                    name: "Aim 3: ML/AI Applications — TBD",
+                    status: "planning",
+                    statusLabel: "Defining scope — HIGH PRIORITY",
+                    priority: "urgent",
+                    nextSteps: ["Decide ML direction", "Discuss with Prashant Mar 25", "Keep it ML-oriented for speed"],
+                    files: [],
+                    deadline: "Mar 25 — meeting with Prashant",
+                    notes: ["This is blocking graduation timeline", "Wants ML-focused for faster completion"]
                 }
             ],
-            labCollabs: [
+            collaborations: [
                 {
-                    title: 'Hamza — Concord Integration',
-                    status: 'active',
-                    nextSteps: 'Set up Concord pipeline, integrate sculpted teratoma with human aging atlas',
-                    recent: 'Active collaboration'
+                    id: "hamza",
+                    name: "Hamza — Concord Integration",
+                    description: "Sculpted Teratoma × Human Aging Atlas",
+                    status: "active",
+                    priority: "medium",
+                    nextSteps: ["Set up Concord pipeline", "Integrate sculpted teratoma data with aging atlas"],
+                    notes: []
                 },
                 {
-                    title: 'Richa — Perturb-seq Analysis',
-                    status: 'active',
-                    nextSteps: 'Run analysis on MDA + vorinostat perturb-seq data',
-                    recent: 'Meeting Mar 13'
+                    id: "richa",
+                    name: "Richa — Perturb-seq Analysis",
+                    description: "MDA + Vorinostat perturb-seq",
+                    status: "active",
+                    priority: "medium",
+                    nextSteps: ["Run perturb-seq analysis pipeline on MDA/vorinostat data"],
+                    notes: ["Had Richa @ UCSF meeting Mar 13"]
                 },
                 {
-                    title: 'Glass Lab — VPX & CRISPR Screen',
-                    status: 'active',
-                    nextSteps: 'Continue CRISPR screen support in macrophages',
-                    recent: 'CRISPR discussion Mar 13'
+                    id: "glass",
+                    name: "Glass Lab — CRISPR Screen",
+                    description: "VPX & CRISPR screen in macrophages",
+                    status: "active",
+                    priority: "medium",
+                    nextSteps: ["Follow up on CRISPR screen progress"],
+                    notes: ["CRISPR Screens Discussion meeting Mar 13"]
                 },
                 {
-                    title: 'Alex (Cloninger) — OASIS × GPCR',
-                    status: 'active',
-                    nextSteps: 'Screen OASIS library with GPCRs',
-                    recent: 'Weekly YD/AC meetings (Mondays)'
+                    id: "alex",
+                    name: "Alex Cloninger — GPCR Screening",
+                    description: "OASIS Library × GPCRs",
+                    status: "active",
+                    priority: "medium",
+                    nextSteps: ["Screen OASIS library with GPCRs"],
+                    notes: ["YD/AC meetings Mondays at HDSI 449"]
                 },
                 {
-                    title: 'Wenhao — Lab Mentee',
-                    status: 'active',
-                    nextSteps: 'Regular check-ins and mentoring',
-                    recent: 'Ongoing'
+                    id: "wenhao",
+                    name: "Wenhao — Lab Mentee",
+                    description: "Mentoring in Mali Lab",
+                    status: "active",
+                    priority: "medium",
+                    nextSteps: ["Regular check-ins"],
+                    notes: []
                 }
             ],
             programs: [
                 {
-                    title: 'Venture Fellows Program',
-                    status: 'active',
-                    description: 'Weekly homework assignments required',
-                    meetings: [
-                        'Mondays 3:30pm: IllumiSen Weekly (Tim Schwartz)',
-                        'Fridays 2:00pm: VF Weekly Sync (Avid Najd)',
-                        'Fridays: Yesh-Avid 1:1'
-                    ]
+                    id: "vf",
+                    name: "IllumiSen Venture Fellows",
+                    status: "active",
+                    meetings: ["Weekly Mtg: Mon 3:30pm (Zoom)", "VF Sync: Fri 2pm (Teams)", "Yesh-Avid 1:1: Fri (Teams)"],
+                    nextSteps: ["Complete weekly homework"],
+                    notes: ["Key contacts: Avid Najd (IllumiSen), Tim Schwartz (Sullivan Center)"]
                 },
                 {
-                    title: 'Nucleate VC Leaders Program',
-                    status: 'active',
-                    description: 'Multi-session program with final pitch Apr 21',
-                    meetings: [
-                        'Tuesdays 10:00am: Weekly session',
-                        'Session 3: Mar 24',
-                        'Session 3 Roundtable: Mar 31',
-                        'Session 4: Apr 7',
-                        'Session 5: Apr 14',
-                        'FINAL PITCH: Apr 21 ⭐'
-                    ]
+                    id: "vcl",
+                    name: "Nucleate VC Leaders Program",
+                    status: "active",
+                    meetings: ["Weekly: Tue 10am"],
+                    nextSteps: ["Session 3: Mar 24", "Session 3 Roundtable: Mar 31", "Session 4: Apr 7", "Session 5: Apr 14", "FINAL PITCH: Apr 21"],
+                    notes: ["Has weekly homework"]
                 },
                 {
-                    title: 'Nucleate SD Partnerships',
-                    status: 'active',
-                    description: 'Partnership development and networking',
-                    meetings: [
-                        'Thursdays 2:00pm: SD Partnerships weekly'
-                    ]
+                    id: "sdp",
+                    name: "Nucleate SD Partnerships",
+                    status: "active",
+                    meetings: ["SD Partnerships: Thu 2pm (Zoom)", "Partnership Meeting: Thu 2pm"],
+                    nextSteps: [],
+                    notes: ["Key contact: Lauren (laurenc@nucleate.org)"]
                 },
                 {
-                    title: 'Mentoring Programs',
-                    status: 'active',
-                    description: 'GradAMP, BUMMP, BE Grad Society, VOMP — sort out which mentee is in which',
-                    mentees: ['Kushal (Mar 25)', 'Anrui', 'Cristian', 'Sami', 'Dhruv']
+                    id: "b2ai",
+                    name: "Bridge2AI",
+                    status: "active",
+                    meetings: ["B2AI Breast Cancer Papers: biweekly Thu 4pm", "Lecture Series: varies"],
+                    nextSteps: ["Next B2AI meeting: Apr 9", "Next lecture: Mar 26 (Dr. Kosuke Inoue)"],
+                    notes: []
                 },
                 {
-                    title: 'Bridge2AI',
-                    status: 'planning',
-                    description: 'Breast cancer papers group (biweekly) + lecture series',
-                    meetings: [
-                        'Thursdays 4:00pm: B2AI Breast Cancer (biweekly, next: Apr 9)',
-                        'Mar 26: "Heterogeneous Treatment Effects" lecture'
-                    ]
+                    id: "mentoring",
+                    name: "Mentoring",
+                    status: "active",
+                    meetings: [],
+                    nextSteps: ["Reach out to mentees", "Sort out which mentee is in which program"],
+                    notes: ["Programs: GradAMP, BUMMP, BE Grad Society, VOMP(?)", "Mentees: Kushal, Anrui, Cristian, Sami, Dhruv, Wenhao"]
                 }
             ],
-            schedule: {
-                'Monday': [
-                    { time: '10:00am', title: 'Prashant 1:1' },
-                    { time: '12:00pm', title: 'Lab Meeting' },
-                    { time: '3:30pm', title: 'IllumiSen Venture Fellows' }
-                ],
-                'Tuesday': [
-                    { time: '10:00am', title: 'Nucleate VC Leaders' }
-                ],
-                'Wednesday': [
-                    { time: 'Varies', title: '(Open/Admin)' }
-                ],
-                'Thursday': [
-                    { time: '11:00am', title: 'Journal Club' },
-                    { time: '2:00pm', title: 'SD Partnerships' },
-                    { time: '4:00pm', title: 'B2AI Breast Cancer (biweekly)' }
-                ],
-                'Friday': [
-                    { time: '2:00pm', title: 'VF Weekly Sync' },
-                    { time: 'Varies', title: 'Yesh-Avid 1:1' }
-                ]
+            weeklySchedule: {
+                "Monday": [{time: "10:00am", title: "Prashant 1:1"}, {time: "12:00pm", title: "Lab Meeting"}, {time: "3:30pm", title: "Venture Fellows Weekly"}],
+                "Tuesday": [{time: "10:00am", title: "Nucleate VC Leaders"}, {time: "10:00am", title: "VC Leaders Session"}],
+                "Wednesday": [{time: "—", title: "(Flex day)"}],
+                "Thursday": [{time: "11:00am", title: "Journal Club"}, {time: "2:00pm", title: "SD Partnerships"}, {time: "2:00pm", title: "Nucleate Partnership"}, {time: "4:00pm", title: "B2AI Papers (biweekly)"}],
+                "Friday": [{time: "2:00pm", title: "VF Weekly Sync"}, {time: "varies", title: "Yesh-Avid 1:1"}]
             },
-            quickRef: [
-                { project: 'Aim 3 (define scope)', priority: '🔴 HIGHEST', status: 'Defining' },
-                { project: 'Aim 2 (OASIS revisions)', priority: '🟠 High', status: 'Revising' },
-                { project: 'Aim 1 (Perturb-seq)', priority: '🟠 High', status: 'Revising' },
-                { project: 'VC Leaders Final Pitch', priority: '🟠 High', status: 'In progress' },
-                { project: 'JSOE Research Expo', priority: '🟠 High', status: 'Presenting' },
-                { project: 'Venture Fellows HW', priority: '🟡 Medium', status: 'Weekly' },
-                { project: 'Lab Collaborations', priority: '🟡 Medium', status: 'Active' },
-                { project: 'Mentoring', priority: '🟢 Low', status: 'Active' },
-                { project: 'Post-PhD Planning', priority: '🟢 Low', status: 'Thinking' }
-            ],
             upcomingDates: [
-                { date: 'Mar 25', event: '💬 Discuss thesis plan with Prashant', priority: 'urgent' },
-                { date: 'Mar 25', event: 'Kushal meeting', priority: 'medium' },
-                { date: 'Mar 26', event: 'Bridge2AI Lecture (Dr. Kosuke Inoue)', priority: 'medium' },
-                { date: 'Mar 24', event: 'VC Leaders Session 3', priority: 'upcoming' },
-                { date: 'Mar 31', event: 'VC Leaders Session 3 Roundtable', priority: 'upcoming' },
-                { date: 'Apr 7', event: 'VC Leaders Session 4', priority: 'medium' },
-                { date: 'Apr 14', event: 'VC Leaders Session 5', priority: 'medium' },
-                { date: 'Apr 15', event: '🎤 JSOE Research Expo (PRESENTING)', priority: 'urgent' },
-                { date: 'Apr 21', event: '🚀 VC Leaders Final Pitch', priority: 'urgent' }
-            ]
+                {date: "2026-03-24", event: "VC Leaders Session 3", priority: "medium"},
+                {date: "2026-03-25", event: "Discuss thesis plan with Prashant", priority: "urgent"},
+                {date: "2026-03-25", event: "Kushal meeting", priority: "medium"},
+                {date: "2026-03-26", event: "Bridge2AI Lecture (Dr. Kosuke Inoue)", priority: "low"},
+                {date: "2026-03-31", event: "VC Leaders Roundtable", priority: "medium"},
+                {date: "2026-04-07", event: "VC Leaders Session 4", priority: "medium"},
+                {date: "2026-04-14", event: "VC Leaders Session 5", priority: "medium"},
+                {date: "2026-04-15", event: "JSOE Research Expo (PRESENTING)", priority: "urgent"},
+                {date: "2026-04-21", event: "VC Leaders Final Pitch", priority: "high"}
+            ],
+            career: {
+                postPhd: {status: "thinking", notes: ["Figuring out what to do next", "Explore options, apply to things"]},
+                skills: {status: "in-progress", notes: ["Get faster with Claude/AI tools", "Needs practice not just theory"]}
+            }
         };
 
-        // Status colors
-        const statusMap = {
-            'revising': 'status-revising',
-            'active': 'status-active',
-            'high-priority': 'status-high-priority',
-            'planning': 'status-planning'
-        };
+        // ===== STATE =====
+        let appData = null;
+        let sectionStates = {};
 
-        const statusText = {
-            'revising': '📝 Revising',
-            'active': '🔄 Active',
-            'high-priority': '⚠️ High Priority',
-            'planning': '📋 Planning'
-        };
+        // ===== AUTHENTICATION =====
+        const PASSWORD_HASH = "3b421a36c686d295d84c48f434faa21430d55ef34b8a0c9ec39ca2f84b5d2a66";
 
-        // Render aims
-        trackerData.aims.forEach(aim => {
-            const statusClass = statusMap[aim.status];
-            const statusLabel = statusText[aim.status];
-            const html = `
-                <h3>${aim.title}</h3>
-                <div class="card-meta">
-                    <span class="badge ${statusClass}">${statusLabel}</span>
-                    <span class="badge status-planning">${aim.venue}</span>
-                </div>
-                <div class="card-text">
-                    <strong>Next steps:</strong> ${aim.nextSteps}
-                </div>
-                ${aim.deadline && aim.deadline !== 'TBD' ? `<div class="card-deadline">${aim.deadline}</div>` : ''}
-                <div class="card-text" style="margin-top: 0.5rem; font-size: 0.8rem; color: #9ca3af;">
-                    ${aim.notes}
-                </div>
-            `;
-            document.getElementById(`${aim.id}-card`).innerHTML = html;
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function authenticate() {
+            const password = document.getElementById('passwordInput').value;
+            const error = document.getElementById('authError');
+            error.textContent = '';
+
+            if (!password) {
+                error.textContent = 'Please enter a password';
+                return;
+            }
+
+            const hash = await hashPassword(password);
+            if (hash === PASSWORD_HASH) {
+                sessionStorage.setItem('auth', 'true');
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('app').classList.add('visible');
+                loadApp();
+            } else {
+                error.textContent = 'Incorrect password';
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        document.getElementById('authButton').addEventListener('click', authenticate);
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') authenticate();
         });
 
-        // Render lab collaborations
-        const labHtml = trackerData.labCollabs.map(collab => `
-            <div class="card">
-                <h3>${collab.title}</h3>
-                <div class="card-meta">
-                    <span class="badge status-active">${statusText[collab.status] || '🔄 Active'}</span>
-                </div>
-                <div class="card-text">
-                    <strong>Next steps:</strong> ${collab.nextSteps}
-                </div>
-                <div class="card-text" style="margin-top: 0.5rem; font-size: 0.8rem; color: #9ca3af;">
-                    ${collab.recent}
-                </div>
-            </div>
-        `).join('');
-        document.getElementById('labCollabs').innerHTML = labHtml;
+        // ===== APP INITIALIZATION =====
+        function loadApp() {
+            loadData();
+            loadSectionStates();
+            setupEventListeners();
+            renderAll();
+        }
 
-        // Render programs
-        const programsHtml = trackerData.programs.map(prog => {
-            const meetingsList = prog.meetings ? prog.meetings.map(m => `<div style="margin-bottom: 0.5rem; padding: 0.5rem; background: var(--light); border-radius: 4px; font-size: 0.85rem;">📍 ${m}</div>`).join('') : '';
-            const menteesHtml = prog.mentees ? `<div style="margin-top: 0.75rem;"><strong>Mentees:</strong> ${prog.mentees.join(', ')}</div>` : '';
+        function loadData() {
+            const stored = localStorage.getItem('trackerData');
+            appData = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveData() {
+            localStorage.setItem('trackerData', JSON.stringify(appData));
+            document.getElementById('lastUpdated').textContent = `Last updated: ${new Date().toLocaleDateString()}`;
+        }
+
+        function loadSectionStates() {
+            const stored = localStorage.getItem('sectionStates');
+            sectionStates = stored ? JSON.parse(stored) : {
+                topPriorities: true,
+                upcomingDeadlines: true,
+                dissertation: true,
+                collaborations: true,
+                programs: true,
+                weeklySchedule: true,
+                career: true,
+                quickReference: false
+            };
+        }
+
+        function saveSectionStates() {
+            localStorage.setItem('sectionStates', JSON.stringify(sectionStates));
+        }
+
+        // ===== RENDER FUNCTIONS =====
+        function renderAll() {
+            renderTopPriorities();
+            renderUpcomingDeadlines();
+            renderDissertation();
+            renderCollaborations();
+            renderPrograms();
+            renderWeeklySchedule();
+            renderCareer();
+            renderQuickReference();
+            document.getElementById('lastUpdated').textContent = `Last updated: ${appData.lastUpdated}`;
+        }
+
+        function renderTopPriorities() {
+            const container = document.getElementById('topPrioritiesContent');
+            const urgent = appData.dissertation.filter(d => d.priority === 'urgent');
+            container.innerHTML = urgent.map(d => `
+                <div class="priority-card">
+                    <div class="priority-card-title">${d.name}</div>
+                    <div class="priority-card-details">${d.nextSteps[0] || 'No next steps'}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderUpcomingDeadlines() {
+            const container = document.getElementById('deadlinesContent');
+            const today = new Date();
+            const thirtyDaysOut = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+            const upcoming = appData.upcomingDates
+                .filter(d => {
+                    const date = new Date(d.date);
+                    return date >= today && date <= thirtyDaysOut;
+                })
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            container.innerHTML = upcoming.map(d => {
+                const date = new Date(d.date);
+                const daysUntil = Math.ceil((date - today) / (1000 * 60 * 60 * 24));
+                let markerClass = 'medium';
+                if (daysUntil <= 7) markerClass = 'urgent';
+                else if (daysUntil <= 14) markerClass = 'high';
+
+                return `
+                    <div class="deadline-item">
+                        <div class="deadline-marker ${markerClass}"></div>
+                        <div class="deadline-content">
+                            <div class="deadline-date">${date.toLocaleDateString()} (${daysUntil} days)</div>
+                            <div class="deadline-event">${d.event}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDissertation() {
+            const container = document.getElementById('dissertationContent');
+            container.innerHTML = appData.dissertation.map(d => renderProjectCard(d)).join('');
+        }
+
+        function renderCollaborations() {
+            const container = document.getElementById('collaborationsContent');
+            container.innerHTML = appData.collaborations.map(c => renderProjectCard(c)).join('');
+        }
+
+        function renderPrograms() {
+            const container = document.getElementById('programsContent');
+            container.innerHTML = appData.programs.map(p => `
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3 class="project-title">${p.name}</h3>
+                        <span class="badge status ${p.status}">${p.status}</span>
+                    </div>
+                    ${p.meetings.length > 0 ? `
+                        <div class="next-steps">
+                            <div class="next-steps-label">📅 Meetings</div>
+                            <ul class="next-steps-list">
+                                ${p.meetings.map(m => `<li class="next-step-item"><span class="next-step-text">${m}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    ${p.nextSteps.length > 0 ? `
+                        <div class="next-steps">
+                            <div class="next-steps-label">Next Steps</div>
+                            <ul class="next-steps-list" data-project="${p.id}">
+                                ${p.nextSteps.map((step, idx) => `
+                                    <li class="next-step-item" data-step="${idx}">
+                                        <input type="checkbox" class="next-step-checkbox" ${appData._completedTasks?.[p.id]?.[idx] ? 'checked' : ''}>
+                                        <span class="next-step-text">${step}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    ${p.notes.length > 0 ? `
+                        <div class="notes-section">
+                            <div class="notes-label">Notes</div>
+                            <ul class="notes-list">
+                                ${p.notes.map(n => `<li class="note-item">${n}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderProjectCard(project) {
             return `
-                <div class="card">
-                    <h3>${prog.title}</h3>
-                    <div class="card-meta">
-                        <span class="badge ${statusMap[prog.status] || 'status-active'}">${statusText[prog.status] || statusText.active}</span>
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3 class="project-title">${project.name}</h3>
+                        <span class="badge status ${project.status}" onclick="cycleStatus('${project.id}', '${getProjectType(project)}')">${project.status}</span>
+                        <span class="badge priority ${project.priority}" onclick="cyclePriority('${project.id}', '${getProjectType(project)}')">${project.priority}</span>
                     </div>
-                    <div class="card-text">
-                        ${prog.description}
-                    </div>
-                    ${meetingsList ? `<div style="margin-top: 0.75rem;">${meetingsList}</div>` : ''}
-                    ${menteesHtml}
+                    ${project.statusLabel ? `<div class="project-description"><strong>${project.statusLabel}</strong></div>` : ''}
+                    ${project.description ? `<div class="project-description">${project.description}</div>` : ''}
+                    ${project.deadline ? `
+                        <div class="project-meta">
+                            <div class="meta-item">📅 ${project.deadline}</div>
+                        </div>
+                    ` : ''}
+                    ${project.nextSteps && project.nextSteps.length > 0 ? `
+                        <div class="next-steps">
+                            <div class="next-steps-label">Next Steps</div>
+                            <ul class="next-steps-list" data-project="${project.id}">
+                                ${project.nextSteps.map((step, idx) => `
+                                    <li class="next-step-item ${appData._completedTasks?.[project.id]?.[idx] ? 'completed' : ''}" data-step="${idx}">
+                                        <input type="checkbox" class="next-step-checkbox" ${appData._completedTasks?.[project.id]?.[idx] ? 'checked' : ''}>
+                                        <span class="next-step-text">${step}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                            <button class="add-task-btn" onclick="showAddTaskInput('${project.id}', '${getProjectType(project)}')">+ Add step</button>
+                        </div>
+                    ` : ''}
+                    ${project.files && project.files.length > 0 ? `
+                        <div class="files-section">
+                            <div class="files-label">Files</div>
+                            <ul class="files-list">
+                                ${project.files.map(f => `
+                                    <a href="${f.url}" target="_blank" class="file-link">
+                                        📄 ${f.name}
+                                    </a>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    ${project.notes && project.notes.length > 0 ? `
+                        <div class="notes-section">
+                            <div class="notes-label">Notes</div>
+                            <ul class="notes-list">
+                                ${project.notes.map(n => `<li class="note-item">${n}</li>`).join('')}
+                            </ul>
+                            <button class="add-note-btn" onclick="showAddNoteInput('${project.id}', '${getProjectType(project)}')">+ Add note</button>
+                        </div>
+                    ` : `
+                        <div class="notes-section">
+                            <button class="add-note-btn" onclick="showAddNoteInput('${project.id}', '${getProjectType(project)}')">+ Add note</button>
+                        </div>
+                    `}
                 </div>
             `;
-        }).join('');
-        document.getElementById('programs').innerHTML = programsHtml;
+        }
 
-        // Render schedule
-        const scheduleHtml = Object.entries(trackerData.schedule).map(([day, meetings]) => `
-            <div class="day-column">
-                <h4>${day}</h4>
-                ${meetings.map(m => `
-                    <div class="meeting">
-                        <div class="meeting-time">${m.time}</div>
-                        <div class="meeting-title">${m.title}</div>
+        function renderWeeklySchedule() {
+            const container = document.getElementById('scheduleContent');
+            const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+            container.innerHTML = days.map(day => `
+                <div class="schedule-day">
+                    <div class="schedule-day-title">${day}</div>
+                    <ul class="schedule-items">
+                        ${(appData.weeklySchedule[day] || []).map(item => `
+                            <li class="schedule-item">
+                                <span class="schedule-time">${item.time}</span>
+                                <span class="schedule-title">${item.title}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        function renderCareer() {
+            const container = document.getElementById('careerContent');
+            const career = appData.career;
+            container.innerHTML = `
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3 class="project-title">Post-PhD Planning</h3>
+                        <span class="badge status ${career.postPhd.status}">${career.postPhd.status}</span>
                     </div>
-                `).join('')}
-            </div>
-        `).join('');
-        document.getElementById('schedule').innerHTML = scheduleHtml;
-
-        // Render quick reference
-        const quickRefHtml = trackerData.quickRef.map(item => `
-            <tr>
-                <td><strong>${item.project}</strong></td>
-                <td>${item.priority}</td>
-                <td>${item.status}</td>
-            </tr>
-        `).join('');
-        document.getElementById('quickRef').innerHTML = quickRefHtml;
-
-        // Render upcoming dates
-        const upcomingHtml = trackerData.upcomingDates.map(item => {
-            const badgeClass = item.priority === 'urgent' ? 'urgent' : item.priority === 'upcoming' ? 'upcoming' : 'medium';
-            const badgeText = item.priority === 'urgent' ? '🔴 URGENT' : item.priority === 'upcoming' ? '📌 Coming Soon' : '📌 MEDIUM';
-            return `
-                <div class="date-item">
-                    <div class="date-item-left">
-                        <div class="date-item-date">${item.date}</div>
-                        <div class="date-item-title">${item.event}</div>
+                    ${career.postPhd.notes.length > 0 ? `
+                        <div class="notes-section">
+                            <ul class="notes-list">
+                                ${career.postPhd.notes.map(n => `<li class="note-item">${n}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3 class="project-title">Skill Building</h3>
+                        <span class="badge status ${career.skills.status}">${career.skills.status}</span>
                     </div>
-                    <span class="date-item-badge ${badgeClass}">${badgeText}</span>
+                    ${career.skills.notes.length > 0 ? `
+                        <div class="notes-section">
+                            <ul class="notes-list">
+                                ${career.skills.notes.map(n => `<li class="note-item">${n}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
                 </div>
             `;
-        }).join('');
-        document.getElementById('upcomingDates').innerHTML = upcomingHtml;
-
-        // Toggle sections
-        function toggleSection(headerElement) {
-            const section = headerElement.parentElement;
-            section.classList.toggle('collapsed');
         }
 
-        // Update timestamp
-        function updateTimestamp() {
-            const now = new Date();
-            const options = { year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('updateTime').textContent = now.toLocaleDateString('en-US', options);
+        function renderQuickReference() {
+            const container = document.getElementById('quickRefContent');
+            const allProjects = [
+                ...appData.dissertation,
+                ...appData.collaborations,
+                ...appData.programs
+            ];
+            container.innerHTML = allProjects.map(p => `
+                <tr>
+                    <td>${p.name}</td>
+                    <td><span class="badge status ${p.status}">${p.status}</span></td>
+                    <td><span class="badge priority ${p.priority}">${p.priority}</span></td>
+                </tr>
+            `).join('');
         }
 
-        // Update relative time
-        let pageLoadTime = Date.now();
-        function updateRelativeTime() {
-            const elapsed = Date.now() - pageLoadTime;
-            const seconds = Math.floor(elapsed / 1000);
-            const minutes = Math.floor(seconds / 60);
-            const hours = Math.floor(minutes / 60);
+        // ===== INTERACTIVE FUNCTIONS =====
+        function getProjectType(project) {
+            if (appData.dissertation.find(d => d.id === project.id)) return 'dissertation';
+            if (appData.collaborations.find(c => c.id === project.id)) return 'collaborations';
+            if (appData.programs.find(p => p.id === project.id)) return 'programs';
+            return 'unknown';
+        }
 
-            let timeStr = 'just now';
-            if (seconds < 60) {
-                timeStr = 'just now';
-            } else if (minutes < 60) {
-                timeStr = minutes === 1 ? '1 minute ago' : `${minutes} minutes ago`;
-            } else if (hours < 24) {
-                timeStr = hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+        function cycleStatus(projectId, type) {
+            const statuses = ['active', 'in-progress', 'blocked', 'complete'];
+            const array = appData[type];
+            const project = array.find(p => p.id === projectId);
+            if (project) {
+                const currentIdx = statuses.indexOf(project.status);
+                project.status = statuses[(currentIdx + 1) % statuses.length];
+                saveData();
+                renderAll();
             }
+        }
 
-            const relativeEl = document.getElementById('relativeTime');
-            if (relativeEl) {
-                relativeEl.textContent = timeStr;
+        function cyclePriority(projectId, type) {
+            const priorities = ['low', 'medium', 'high', 'urgent'];
+            const array = appData[type];
+            const project = array.find(p => p.id === projectId);
+            if (project) {
+                const currentIdx = priorities.indexOf(project.priority);
+                project.priority = priorities[(currentIdx + 1) % priorities.length];
+                saveData();
+                renderAll();
             }
         }
 
-        // Initialize
-        updateTimestamp();
-        updateRelativeTime();
+        function setupEventListeners() {
+            // Section toggle
+            document.querySelectorAll('.section-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    const sectionName = this.getAttribute('data-section');
+                    const body = this.nextElementSibling;
 
-        // Update relative time every 10 seconds
-        setInterval(updateRelativeTime, 10000);
+                    sectionStates[sectionName] = !sectionStates[sectionName];
+                    saveSectionStates();
 
-        // Add some interactive features
-        document.addEventListener('DOMContentLoaded', function() {
-            // Highlight cards on mobile that have deadlines soon
-            const cards = document.querySelectorAll('.card-deadline');
-            cards.forEach(card => {
-                card.parentElement.style.borderLeftColor = '#ef4444';
+                    this.classList.toggle('expanded');
+                    body.classList.toggle('expanded');
+                });
             });
-        });
+
+            // Task checkboxes
+            document.addEventListener('change', function(e) {
+                if (e.target.classList.contains('next-step-checkbox')) {
+                    const listContainer = e.target.closest('.next-steps-list');
+                    const projectId = listContainer.getAttribute('data-project');
+                    const stepIdx = e.target.closest('.next-step-item').getAttribute('data-step');
+
+                    if (!appData._completedTasks) appData._completedTasks = {};
+                    if (!appData._completedTasks[projectId]) appData._completedTasks[projectId] = {};
+
+                    appData._completedTasks[projectId][stepIdx] = e.target.checked;
+                    saveData();
+
+                    e.target.closest('.next-step-item').classList.toggle('completed');
+                }
+            });
+
+            // Settings menu
+            document.getElementById('settingsButton').addEventListener('click', function() {
+                const menu = document.getElementById('settingsMenu');
+                menu.classList.toggle('hidden');
+            });
+
+            document.getElementById('exportBtn').addEventListener('click', exportData);
+            document.getElementById('resetBtn').addEventListener('click', resetData);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+
+            // Apply section states
+            Object.entries(sectionStates).forEach(([sectionName, isExpanded]) => {
+                const header = document.querySelector(`[data-section="${sectionName}"]`);
+                const body = header?.nextElementSibling;
+                if (header && body) {
+                    if (isExpanded) {
+                        header.classList.add('expanded');
+                        body.classList.add('expanded');
+                    } else {
+                        header.classList.remove('expanded');
+                        body.classList.remove('expanded');
+                    }
+                }
+            });
+        }
+
+        function showAddTaskInput(projectId, type) {
+            const array = appData[type];
+            const project = array.find(p => p.id === projectId);
+
+            const input = document.createElement('div');
+            input.className = 'task-input-group';
+            input.innerHTML = `
+                <input type="text" placeholder="New step..." autofocus>
+                <button onclick="addTask('${projectId}', '${type}', this)">Add</button>
+            `;
+
+            const nextStepsDiv = document.querySelector(`[data-project="${projectId}"]`).parentElement;
+            const addBtn = nextStepsDiv.querySelector('.add-task-btn');
+            addBtn.replaceWith(input);
+            input.querySelector('input').focus();
+        }
+
+        function addTask(projectId, type, button) {
+            const input = button.previousElementSibling;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const array = appData[type];
+            const project = array.find(p => p.id === projectId);
+            project.nextSteps.push(text);
+            saveData();
+            renderAll();
+        }
+
+        function showAddNoteInput(projectId, type) {
+            const array = appData[type];
+            const project = array.find(p => p.id === projectId);
+
+            const input = document.createElement('div');
+            input.className = 'note-input-group';
+            input.innerHTML = `
+                <textarea placeholder="Add a note..." autofocus></textarea>
+                <div class="button-group">
+                    <button class="save-btn" onclick="addNote('${projectId}', '${type}', this)">Save</button>
+                    <button class="cancel-btn" onclick="cancelNote()">Cancel</button>
+                </div>
+            `;
+
+            const notesSection = document.querySelector(`[data-project="${projectId}"]`)?.closest('.project-card')?.querySelector('.notes-section')
+                || document.querySelector(`[data-project="${projectId}"]`)?.closest('.project-card')?.lastElementChild;
+            const addBtn = notesSection?.querySelector('.add-note-btn');
+            if (addBtn) addBtn.replaceWith(input);
+            input.querySelector('textarea').focus();
+        }
+
+        function addNote(projectId, type, button) {
+            const textarea = button.parentElement.previousElementSibling;
+            const text = textarea.value.trim();
+            if (!text) return;
+
+            const array = appData[type];
+            const project = array.find(p => p.id === projectId);
+            if (!project.notes) project.notes = [];
+            project.notes.push(text);
+            saveData();
+            renderAll();
+        }
+
+        function cancelNote() {
+            const input = event.target.closest('.note-input-group');
+            const container = input.parentElement;
+            const button = document.createElement('button');
+            button.className = 'add-note-btn';
+            button.textContent = '+ Add note';
+            const projectId = container.querySelector('.project-card')?.querySelector('[data-project]')?.getAttribute('data-project');
+            const type = getProjectType(appData[Object.keys(appData).find(k => appData[k]._notes)]);
+            button.onclick = () => showAddNoteInput(projectId, type);
+            input.replaceWith(button);
+        }
+
+        function exportData() {
+            const json = JSON.stringify(appData, null, 2);
+            navigator.clipboard.writeText(json).then(() => {
+                alert('Data exported to clipboard!');
+            });
+        }
+
+        function resetData() {
+            if (confirm('Are you sure? This will reset all changes to defaults.')) {
+                localStorage.removeItem('trackerData');
+                loadData();
+                renderAll();
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem('auth');
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('app').classList.remove('visible');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('authError').textContent = '';
+        }
+
+        // ===== STARTUP =====
+        if (sessionStorage.getItem('auth')) {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('app').classList.add('visible');
+            loadApp();
+        }
     </script>
 </body>
 </html>
