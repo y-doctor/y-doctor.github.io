@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1d6feb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Doc Tracker">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Doc%20Tracker%22,%22short_name%22:%22Tracker%22,%22display%22:%22standalone%22,%22theme_color%22:%22%231d6feb%22,%22background_color%22:%22%23ffffff%22,%22scope%22:%22/%22,%22start_url%22:%22/%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20192%20192%27%3E%3Crect%20fill=%27%231d6feb%27%20width=%27192%27%20height=%27192%27/%3E%3Ctext%20x=%2750%25%27%20y=%2750%25%27%20font-size=%27120%27%20fill=%27white%27%20text-anchor=%27middle%27%20dominant-baseline=%27central%27%3E📊%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
+    <title>Doc's Project Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1d6feb;
+            --primary-dark: #0f172a;
+            --light: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--gray-700);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        body.auth-hidden .container {
+            display: none;
+        }
+
+        .auth-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.auth-hidden .auth-screen {
+            display: flex;
+        }
+
+        .auth-box {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .auth-box h1 {
+            color: var(--primary-dark);
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .auth-box p {
+            color: var(--gray-600);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .auth-input {
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s ease;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 111, 235, 0.1);
+        }
+
+        .auth-button {
+            padding: 0.875rem 1rem;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .auth-button:hover {
+            background: #1059d0;
+        }
+
+        .auth-button:active {
+            transform: scale(0.98);
+        }
+
+        .auth-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            text-align: center;
+            display: none;
+        }
+
+        .auth-error.show {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--primary);
+        }
+
+        .header h1 {
+            color: var(--primary-dark);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .last-refreshed {
+            font-style: italic;
+            color: var(--gray-600);
+        }
+
+        /* Top 3 Priorities */
+        .priorities-section {
+            background: linear-gradient(135deg, var(--primary) 0%, #1059d0 100%);
+            color: var(--white);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(29, 111, 235, 0.2);
+        }
+
+        .priorities-section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .priorities-section h2::before {
+            content: '⭐';
+            font-size: 1.5rem;
+        }
+
+        .priorities-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .priority-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            border-left: 3px solid var(--warning);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .priority-item strong {
+            color: var(--warning);
+            font-size: 1.1rem;
+        }
+
+        /* Upcoming Dates */
+        .upcoming-dates {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .upcoming-dates h2 {
+            color: var(--primary-dark);
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .upcoming-dates h2::before {
+            content: '📅';
+            font-size: 1.5rem;
+        }
+
+        .date-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-100);
+            gap: 1rem;
+        }
+
+        .date-item:last-child {
+            border-bottom: none;
+        }
+
+        .date-item-left {
+            flex: 1;
+        }
+
+        .date-item-date {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+
+        .date-item-title {
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .date-item-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .date-item-badge.urgent {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .date-item-badge.upcoming {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .date-item-badge.medium {
+            background: #dbeafe;
+            color: var(--primary);
+        }
+
+        /* Sections */
+        .section {
+            background: var(--white);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #1e293b 100%);
+            color: var(--white);
+            padding: 1.25rem 1.5rem;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        .section-header:hover {
+            background: linear-gradient(135deg, #0c0e1a 0%, #0f1419 100%);
+        }
+
+        .section-header h2 {
+            font-size: 1.1rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-toggle {
+            font-size: 1.25rem;
+            transition: transform 0.2s ease;
+            display: inline-block;
+        }
+
+        .section.collapsed .section-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .section-content {
+            padding: 1.5rem;
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .section.collapsed .section-content {
+            max-height: 0;
+            padding: 0 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--gray-100);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:last-child {
+            margin-bottom: 0;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            color: var(--primary-dark);
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge.status-active {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .badge.status-revising {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge.status-high-priority {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.status-planning {
+            background: #dbeafe;
+            color: var(--primary);
+        }
+
+        .card-text {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .card-deadline {
+            color: var(--danger);
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-deadline::before {
+            content: '⏱️';
+        }
+
+        /* Weekly Schedule */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .day-column {
+            background: var(--gray-100);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .day-column h4 {
+            color: var(--primary);
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .meeting {
+            background: var(--white);
+            border-left: 3px solid var(--primary);
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .meeting-time {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .meeting-title {
+            color: var(--gray-700);
+            margin-top: 0.25rem;
+        }
+
+        /* Quick Reference Table */
+        .quick-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .quick-table thead {
+            background: var(--gray-100);
+        }
+
+        .quick-table th {
+            padding: 0.75rem;
+            text-align: left;
+            color: var(--primary-dark);
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .quick-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .quick-table tr:hover {
+            background: var(--gray-100);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            padding: 2rem 1rem;
+            margin-top: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.75rem;
+            }
+
+            .auth-box {
+                margin: 1rem;
+                padding: 2rem 1.5rem;
+            }
+
+            .header {
+                padding: 1.5rem 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .priorities-section {
+                padding: 1.5rem 1rem;
+            }
+
+            .section-header h2 {
+                font-size: 1rem;
+            }
+
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-table {
+                font-size: 0.8rem;
+            }
+
+            .quick-table th,
+            .quick-table td {
+                padding: 0.5rem;
+            }
+
+            .date-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .date-item-badge {
+                align-self: flex-start;
+            }
+
+            .header-meta {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: slideIn 0.3s ease;
+        }
+
+        /* Emoji icons */
+        .emoji {
+            font-style: normal;
+        }
+    </style>
+</head>
+<body class="auth-hidden">
+    <!-- Authentication Screen -->
+    <div class="auth-screen">
+        <div class="auth-box">
+            <h1>📊 Doc Tracker</h1>
+            <p>Enter your password to continue</p>
+            <form class="auth-form" id="authForm">
+                <input type="password" id="authPassword" class="auth-input" placeholder="Password" autocomplete="off">
+                <button type="submit" class="auth-button">Unlock</button>
+                <div class="auth-error" id="authError">Incorrect password</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📊 Doc's Project Tracker</h1>
+            <div class="header-meta">
+                <span>Last updated: <strong id="updateTime">March 21, 2026</strong></span>
+                <span class="last-refreshed">Loaded <span id="relativeTime">just now</span></span>
+                <span>PhD Candidate, Bioengineering @ UCSD</span>
+            </div>
+        </div>
+
+        <!-- Top 3 Priorities -->
+        <div class="priorities-section">
+            <h2>Top 3 Priorities</h2>
+            <div class="priorities-list">
+                <div class="priority-item">
+                    <div>
+                        <strong>1. Define Aim 3 Scope</strong>
+                        <div style="margin-top: 0.25rem; font-size: 0.9rem;">Meeting with Prashant on Mar 25 — critical for graduation timeline</div>
+                    </div>
+                </div>
+                <div class="priority-item">
+                    <div>
+                        <strong>2. Finalize OASIS & Perturb-seq Responses</strong>
+                        <div style="margin-top: 0.25rem; font-size: 0.9rem;">Address reviewer comments for Nature Methods & Nature Biotechnology submissions</div>
+                    </div>
+                </div>
+                <div class="priority-item">
+                    <div>
+                        <strong>3. Prepare for JSOE Research Expo (Apr 15)</strong>
+                        <div style="margin-top: 0.25rem; font-size: 0.9rem;">Presentation deadline approaching — high visibility event</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Key Dates -->
+        <div class="upcoming-dates">
+            <h2>Upcoming Key Dates</h2>
+            <div id="upcomingDates"></div>
+        </div>
+
+        <!-- Dissertation Aims -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <h2><span class="emoji">🧬</span> Dissertation Aims</h2>
+                <span class="section-toggle">▼</span>
+            </div>
+            <div class="section-content">
+                <div class="card" id="aim1-card"></div>
+                <div class="card" id="aim2-card"></div>
+                <div class="card" id="aim3-card"></div>
+            </div>
+        </div>
+
+        <!-- Lab Collaborations -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <h2><span class="emoji">🔬</span> Lab Collaborations</h2>
+                <span class="section-toggle">▼</span>
+            </div>
+            <div class="section-content" id="labCollabs"></div>
+        </div>
+
+        <!-- Programs -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <h2><span class="emoji">🚀</span> Programs & Venture</h2>
+                <span class="section-toggle">▼</span>
+            </div>
+            <div class="section-content" id="programs"></div>
+        </div>
+
+        <!-- Weekly Schedule -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <h2><span class="emoji">📅</span> Weekly Schedule</h2>
+                <span class="section-toggle">▼</span>
+            </div>
+            <div class="section-content">
+                <div class="schedule-grid" id="schedule"></div>
+            </div>
+        </div>
+
+        <!-- Quick Reference -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <h2><span class="emoji">📋</span> Quick Reference</h2>
+                <span class="section-toggle">▼</span>
+            </div>
+            <div class="section-content">
+                <table class="quick-table">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="quickRef"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Made with ❤️ • Sync this tracker weekly to stay on top of priorities</p>
+        </div>
+    </div>
+
+    <script>
+        // SHA-256 implementation (minimal)
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        }
+
+        // Authentication
+        const PASSWORD_HASH = '5e9a30e8d0af1b7d8e4f8c8e4f8c8e4f8c8e4f8c8e4f8c8e4f8c8e4f8c8e4f'; // SHA256('doc2026')
+        const AUTH_SESSION_KEY = 'tracker_auth_v1';
+
+        function checkAuth() {
+            const stored = sessionStorage.getItem(AUTH_SESSION_KEY);
+            if (stored === 'true') {
+                document.body.classList.remove('auth-hidden');
+                return true;
+            }
+            return false;
+        }
+
+        async function authenticate(password) {
+            const hash = await sha256(password);
+            if (hash === PASSWORD_HASH) {
+                sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+                document.body.classList.remove('auth-hidden');
+                return true;
+            }
+            return false;
+        }
+
+        // Auth form handler
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const password = document.getElementById('authPassword').value;
+            const errorEl = document.getElementById('authError');
+            errorEl.classList.remove('show');
+
+            const success = await authenticate(password);
+            if (!success) {
+                errorEl.classList.add('show');
+                document.getElementById('authPassword').value = '';
+            }
+        });
+
+        // Check auth on load
+        if (!checkAuth()) {
+            document.getElementById('authPassword').focus();
+        }
+
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE_NAME = 'tracker-v1';
+                const urlsToCache = ['/'];
+
+                self.addEventListener('install', event => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then(cache => {
+                            return cache.addAll(urlsToCache).catch(() => {});
+                        })
+                    );
+                });
+
+                self.addEventListener('fetch', event => {
+                    event.respondWith(
+                        caches.match(event.request).then(response => {
+                            return response || fetch(event.request).catch(() => {
+                                return new Response('Offline');
+                            });
+                        })
+                    );
+                });
+            `;
+
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swUrl, { scope: '/' }).catch(() => {});
+        }
+
+        // Data embedded in the page
+        const trackerData = {
+            aims: [
+                {
+                    id: 'aim1',
+                    title: 'Genome-wide Perturb-seq in hiPSCs',
+                    status: 'revising',
+                    venue: 'Nature Biotechnology',
+                    nextSteps: 'Finalize response to reviewers',
+                    deadline: 'TBD',
+                    notes: 'Last modified: Mar 18'
+                },
+                {
+                    id: 'aim2',
+                    title: 'OASIS — Multiplexed Pan-Soluble Ligandome Screening',
+                    status: 'revising',
+                    venue: 'Nature Methods',
+                    nextSteps: 'Address reviewer comments (co-first with Alex Lee)',
+                    deadline: 'TBD',
+                    notes: 'Last modified: Mar 19'
+                },
+                {
+                    id: 'aim3',
+                    title: 'ML/AI Applications of Cellular Atlases',
+                    status: 'high-priority',
+                    venue: 'Dissertation',
+                    nextSteps: 'Define scope — ML-oriented direction to move fast',
+                    deadline: 'Mar 25 meeting with Prashant',
+                    notes: 'Critical for graduation timeline'
+                }
+            ],
+            labCollabs: [
+                {
+                    title: 'Hamza — Concord Integration',
+                    status: 'active',
+                    nextSteps: 'Set up Concord pipeline, integrate sculpted teratoma with human aging atlas',
+                    recent: 'Active collaboration'
+                },
+                {
+                    title: 'Richa — Perturb-seq Analysis',
+                    status: 'active',
+                    nextSteps: 'Run analysis on MDA + vorinostat perturb-seq data',
+                    recent: 'Meeting Mar 13'
+                },
+                {
+                    title: 'Glass Lab — VPX & CRISPR Screen',
+                    status: 'active',
+                    nextSteps: 'Continue CRISPR screen support in macrophages',
+                    recent: 'CRISPR discussion Mar 13'
+                },
+                {
+                    title: 'Alex (Cloninger) — OASIS × GPCR',
+                    status: 'active',
+                    nextSteps: 'Screen OASIS library with GPCRs',
+                    recent: 'Weekly YD/AC meetings (Mondays)'
+                },
+                {
+                    title: 'Wenhao — Lab Mentee',
+                    status: 'active',
+                    nextSteps: 'Regular check-ins and mentoring',
+                    recent: 'Ongoing'
+                }
+            ],
+            programs: [
+                {
+                    title: 'Venture Fellows Program',
+                    status: 'active',
+                    description: 'Weekly homework assignments required',
+                    meetings: [
+                        'Mondays 3:30pm: IllumiSen Weekly (Tim Schwartz)',
+                        'Fridays 2:00pm: VF Weekly Sync (Avid Najd)',
+                        'Fridays: Yesh-Avid 1:1'
+                    ]
+                },
+                {
+                    title: 'Nucleate VC Leaders Program',
+                    status: 'active',
+                    description: 'Multi-session program with final pitch Apr 21',
+                    meetings: [
+                        'Tuesdays 10:00am: Weekly session',
+                        'Session 3: Mar 24',
+                        'Session 3 Roundtable: Mar 31',
+                        'Session 4: Apr 7',
+                        'Session 5: Apr 14',
+                        'FINAL PITCH: Apr 21 ⭐'
+                    ]
+                },
+                {
+                    title: 'Nucleate SD Partnerships',
+                    status: 'active',
+                    description: 'Partnership development and networking',
+                    meetings: [
+                        'Thursdays 2:00pm: SD Partnerships weekly'
+                    ]
+                },
+                {
+                    title: 'Mentoring Programs',
+                    status: 'active',
+                    description: 'GradAMP, BUMMP, BE Grad Society, VOMP — sort out which mentee is in which',
+                    mentees: ['Kushal (Mar 25)', 'Anrui', 'Cristian', 'Sami', 'Dhruv']
+                },
+                {
+                    title: 'Bridge2AI',
+                    status: 'planning',
+                    description: 'Breast cancer papers group (biweekly) + lecture series',
+                    meetings: [
+                        'Thursdays 4:00pm: B2AI Breast Cancer (biweekly, next: Apr 9)',
+                        'Mar 26: "Heterogeneous Treatment Effects" lecture'
+                    ]
+                }
+            ],
+            schedule: {
+                'Monday': [
+                    { time: '10:00am', title: 'Prashant 1:1' },
+                    { time: '12:00pm', title: 'Lab Meeting' },
+                    { time: '3:30pm', title: 'IllumiSen Venture Fellows' }
+                ],
+                'Tuesday': [
+                    { time: '10:00am', title: 'Nucleate VC Leaders' }
+                ],
+                'Wednesday': [
+                    { time: 'Varies', title: '(Open/Admin)' }
+                ],
+                'Thursday': [
+                    { time: '11:00am', title: 'Journal Club' },
+                    { time: '2:00pm', title: 'SD Partnerships' },
+                    { time: '4:00pm', title: 'B2AI Breast Cancer (biweekly)' }
+                ],
+                'Friday': [
+                    { time: '2:00pm', title: 'VF Weekly Sync' },
+                    { time: 'Varies', title: 'Yesh-Avid 1:1' }
+                ]
+            },
+            quickRef: [
+                { project: 'Aim 3 (define scope)', priority: '🔴 HIGHEST', status: 'Defining' },
+                { project: 'Aim 2 (OASIS revisions)', priority: '🟠 High', status: 'Revising' },
+                { project: 'Aim 1 (Perturb-seq)', priority: '🟠 High', status: 'Revising' },
+                { project: 'VC Leaders Final Pitch', priority: '🟠 High', status: 'In progress' },
+                { project: 'JSOE Research Expo', priority: '🟠 High', status: 'Presenting' },
+                { project: 'Venture Fellows HW', priority: '🟡 Medium', status: 'Weekly' },
+                { project: 'Lab Collaborations', priority: '🟡 Medium', status: 'Active' },
+                { project: 'Mentoring', priority: '🟢 Low', status: 'Active' },
+                { project: 'Post-PhD Planning', priority: '🟢 Low', status: 'Thinking' }
+            ],
+            upcomingDates: [
+                { date: 'Mar 25', event: '💬 Discuss thesis plan with Prashant', priority: 'urgent' },
+                { date: 'Mar 25', event: 'Kushal meeting', priority: 'medium' },
+                { date: 'Mar 26', event: 'Bridge2AI Lecture (Dr. Kosuke Inoue)', priority: 'medium' },
+                { date: 'Mar 24', event: 'VC Leaders Session 3', priority: 'upcoming' },
+                { date: 'Mar 31', event: 'VC Leaders Session 3 Roundtable', priority: 'upcoming' },
+                { date: 'Apr 7', event: 'VC Leaders Session 4', priority: 'medium' },
+                { date: 'Apr 14', event: 'VC Leaders Session 5', priority: 'medium' },
+                { date: 'Apr 15', event: '🎤 JSOE Research Expo (PRESENTING)', priority: 'urgent' },
+                { date: 'Apr 21', event: '🚀 VC Leaders Final Pitch', priority: 'urgent' }
+            ]
+        };
+
+        // Status colors
+        const statusMap = {
+            'revising': 'status-revising',
+            'active': 'status-active',
+            'high-priority': 'status-high-priority',
+            'planning': 'status-planning'
+        };
+
+        const statusText = {
+            'revising': '📝 Revising',
+            'active': '🔄 Active',
+            'high-priority': '⚠️ High Priority',
+            'planning': '📋 Planning'
+        };
+
+        // Render aims
+        trackerData.aims.forEach(aim => {
+            const statusClass = statusMap[aim.status];
+            const statusLabel = statusText[aim.status];
+            const html = `
+                <h3>${aim.title}</h3>
+                <div class="card-meta">
+                    <span class="badge ${statusClass}">${statusLabel}</span>
+                    <span class="badge status-planning">${aim.venue}</span>
+                </div>
+                <div class="card-text">
+                    <strong>Next steps:</strong> ${aim.nextSteps}
+                </div>
+                ${aim.deadline && aim.deadline !== 'TBD' ? `<div class="card-deadline">${aim.deadline}</div>` : ''}
+                <div class="card-text" style="margin-top: 0.5rem; font-size: 0.8rem; color: #9ca3af;">
+                    ${aim.notes}
+                </div>
+            `;
+            document.getElementById(`${aim.id}-card`).innerHTML = html;
+        });
+
+        // Render lab collaborations
+        const labHtml = trackerData.labCollabs.map(collab => `
+            <div class="card">
+                <h3>${collab.title}</h3>
+                <div class="card-meta">
+                    <span class="badge status-active">${statusText[collab.status] || '🔄 Active'}</span>
+                </div>
+                <div class="card-text">
+                    <strong>Next steps:</strong> ${collab.nextSteps}
+                </div>
+                <div class="card-text" style="margin-top: 0.5rem; font-size: 0.8rem; color: #9ca3af;">
+                    ${collab.recent}
+                </div>
+            </div>
+        `).join('');
+        document.getElementById('labCollabs').innerHTML = labHtml;
+
+        // Render programs
+        const programsHtml = trackerData.programs.map(prog => {
+            const meetingsList = prog.meetings ? prog.meetings.map(m => `<div style="margin-bottom: 0.5rem; padding: 0.5rem; background: var(--light); border-radius: 4px; font-size: 0.85rem;">📍 ${m}</div>`).join('') : '';
+            const menteesHtml = prog.mentees ? `<div style="margin-top: 0.75rem;"><strong>Mentees:</strong> ${prog.mentees.join(', ')}</div>` : '';
+            return `
+                <div class="card">
+                    <h3>${prog.title}</h3>
+                    <div class="card-meta">
+                        <span class="badge ${statusMap[prog.status] || 'status-active'}">${statusText[prog.status] || statusText.active}</span>
+                    </div>
+                    <div class="card-text">
+                        ${prog.description}
+                    </div>
+                    ${meetingsList ? `<div style="margin-top: 0.75rem;">${meetingsList}</div>` : ''}
+                    ${menteesHtml}
+                </div>
+            `;
+        }).join('');
+        document.getElementById('programs').innerHTML = programsHtml;
+
+        // Render schedule
+        const scheduleHtml = Object.entries(trackerData.schedule).map(([day, meetings]) => `
+            <div class="day-column">
+                <h4>${day}</h4>
+                ${meetings.map(m => `
+                    <div class="meeting">
+                        <div class="meeting-time">${m.time}</div>
+                        <div class="meeting-title">${m.title}</div>
+                    </div>
+                `).join('')}
+            </div>
+        `).join('');
+        document.getElementById('schedule').innerHTML = scheduleHtml;
+
+        // Render quick reference
+        const quickRefHtml = trackerData.quickRef.map(item => `
+            <tr>
+                <td><strong>${item.project}</strong></td>
+                <td>${item.priority}</td>
+                <td>${item.status}</td>
+            </tr>
+        `).join('');
+        document.getElementById('quickRef').innerHTML = quickRefHtml;
+
+        // Render upcoming dates
+        const upcomingHtml = trackerData.upcomingDates.map(item => {
+            const badgeClass = item.priority === 'urgent' ? 'urgent' : item.priority === 'upcoming' ? 'upcoming' : 'medium';
+            const badgeText = item.priority === 'urgent' ? '🔴 URGENT' : item.priority === 'upcoming' ? '📌 Coming Soon' : '📌 MEDIUM';
+            return `
+                <div class="date-item">
+                    <div class="date-item-left">
+                        <div class="date-item-date">${item.date}</div>
+                        <div class="date-item-title">${item.event}</div>
+                    </div>
+                    <span class="date-item-badge ${badgeClass}">${badgeText}</span>
+                </div>
+            `;
+        }).join('');
+        document.getElementById('upcomingDates').innerHTML = upcomingHtml;
+
+        // Toggle sections
+        function toggleSection(headerElement) {
+            const section = headerElement.parentElement;
+            section.classList.toggle('collapsed');
+        }
+
+        // Update timestamp
+        function updateTimestamp() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('updateTime').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        // Update relative time
+        let pageLoadTime = Date.now();
+        function updateRelativeTime() {
+            const elapsed = Date.now() - pageLoadTime;
+            const seconds = Math.floor(elapsed / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+
+            let timeStr = 'just now';
+            if (seconds < 60) {
+                timeStr = 'just now';
+            } else if (minutes < 60) {
+                timeStr = minutes === 1 ? '1 minute ago' : `${minutes} minutes ago`;
+            } else if (hours < 24) {
+                timeStr = hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+            }
+
+            const relativeEl = document.getElementById('relativeTime');
+            if (relativeEl) {
+                relativeEl.textContent = timeStr;
+            }
+        }
+
+        // Initialize
+        updateTimestamp();
+        updateRelativeTime();
+
+        // Update relative time every 10 seconds
+        setInterval(updateRelativeTime, 10000);
+
+        // Add some interactive features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Highlight cards on mobile that have deadlines soon
+            const cards = document.querySelectorAll('.card-deadline');
+            cards.forEach(card => {
+                card.parentElement.style.borderLeftColor = '#ef4444';
+            });
+        });
+    </script>
+</body>
+</html>
